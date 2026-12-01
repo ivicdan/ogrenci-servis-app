@@ -14,14 +14,15 @@ interface FirmProfile {
   name: string | null;
   address: string | null;
   iban: string | null;
+  ibanOwner: string | null;
   phone: string;
   status: string;
 }
 
 export default function FirmaAyarlar() {
   const [firm, setFirm] = useState<FirmProfile | null>(null);
-  const [form, setForm] = useState({ name: "", address: "", iban: "", phone: "" });
-  const [savedForm, setSavedForm] = useState({ name: "", address: "", iban: "", phone: "" });
+  const [form, setForm] = useState({ name: "", address: "", iban: "", ibanOwner: "", phone: "" });
+  const [savedForm, setSavedForm] = useState({ name: "", address: "", iban: "", ibanOwner: "", phone: "" });
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -33,7 +34,7 @@ export default function FirmaAyarlar() {
         const digits = rawIban.startsWith("TR")
           ? rawIban.slice(2).replace(/\D/g, "").slice(0, 24)
           : rawIban.replace(/\D/g, "").slice(0, 24);
-        const initial = { name: data.name ?? "", address: data.address ?? "", iban: digits, phone: data.phone ?? "" };
+        const initial = { name: data.name ?? "", address: data.address ?? "", iban: digits, ibanOwner: data.ibanOwner ?? "", phone: data.phone ?? "" };
         setForm(initial);
         setSavedForm(initial);
       }
@@ -59,7 +60,7 @@ export default function FirmaAyarlar() {
     const ibanFull = form.iban ? "TR" + form.iban : "";
     const { error } = await apiFetch("/api/firma/profil", {
       method: "PUT",
-      body: JSON.stringify({ name: form.name, address: form.address, iban: ibanFull, phone: form.phone, documents: { submitted: true } }),
+      body: JSON.stringify({ name: form.name, address: form.address, iban: ibanFull, ibanOwner: form.ibanOwner, phone: form.phone, documents: { submitted: true } }),
     });
     setLoading(false);
     if (error) return toast.error(error);
@@ -116,6 +117,10 @@ export default function FirmaAyarlar() {
               <p className="text-xs text-gray-400">IBAN</p>
               <p className="text-sm font-mono font-medium text-gray-800 mt-0.5">{displayIban}</p>
             </div>
+            <div>
+              <p className="text-xs text-gray-400">IBAN Sahibi</p>
+              <p className="text-sm font-medium text-gray-800 mt-0.5">{savedForm.ibanOwner || "—"}</p>
+            </div>
           </div>
         </div>
       ) : (
@@ -158,6 +163,16 @@ export default function FirmaAyarlar() {
               />
             </div>
             <p className="text-xs text-gray-400 mt-1">Veliler bu IBAN'a ödeme yapacak. (TR + 24 rakam)</p>
+          </div>
+          <div>
+            <Label>IBAN Sahibi</Label>
+            <Input
+              placeholder="Hesap sahibinin ad soyadı"
+              value={form.ibanOwner}
+              onChange={(e) => setForm({ ...form, ibanOwner: e.target.value })}
+              className="mt-1"
+            />
+            <p className="text-xs text-gray-400 mt-1">Veliye gösterilecek hesap sahibi adı.</p>
           </div>
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" className="flex-1" onClick={handleCancel} disabled={loading}>

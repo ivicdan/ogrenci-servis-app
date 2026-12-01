@@ -83,6 +83,7 @@ model Firm {
   name           String?
   address        String?
   iban           String?
+  ibanOwner      String?
   documents      Json?
   sessionToken   String?
   deletedAt      DateTime?

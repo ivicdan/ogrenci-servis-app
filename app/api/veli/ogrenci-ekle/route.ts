@@ -1,13 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { trUpperCase } from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
   const user = requireAuth(req, ["PARENT"]);
   if (!user) return NextResponse.json({ error: "Yetkisiz." }, { status: 401 });
 
   try {
-    const { firmCode, studentTcId } = await req.json();
+    const {
+      firmCode,
+      studentTcId,
+      studentFirstName,
+      studentLastName,
+      studentBirthDate,
+      studentSchoolType,
+      studentSchool,
+      studentClass,
+      studentTeacher,
+      studentStudyTime,
+      studentPhone,
+    } = await req.json();
 
     if (!firmCode || !studentTcId) {
       return NextResponse.json({ error: "Firma kodu ve öğrenci TC zorunludur." }, { status: 400 });
@@ -49,17 +62,21 @@ export async function POST(req: NextRequest) {
     }
 
     // Öğrenci bu firmada yoksa oluştur
+    const u = (s?: string) => (s ? trUpperCase(s) : "");
     const newStudent = await prisma.student.create({
       data: {
         tcId: studentTcId,
         firmId: firm.id,
         parentId: user.id,
-        firstName: "",
-        lastName: "",
-        birthDate: new Date(),
-        school: "",
-        class: "",
-        studyTime: "MORNING",
+        firstName: u(studentFirstName),
+        lastName: u(studentLastName),
+        birthDate: studentBirthDate ? new Date(studentBirthDate) : new Date(),
+        schoolType: studentSchoolType || null,
+        school: u(studentSchool),
+        class: studentClass || "",
+        teacher: studentTeacher ? trUpperCase(studentTeacher) : null,
+        studyTime: studentStudyTime || "MORNING",
+        phone: studentPhone || null,
       },
     });
 

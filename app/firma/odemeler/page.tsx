@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CreditCard, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
+import { CreditCard, CheckCircle, XCircle, AlertTriangle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 import { CopyPhone } from "@/components/copy-phone";
@@ -20,6 +23,12 @@ interface Payment {
     lastName: string;
     parent: { firstName: string; lastName: string; phone: string } | null;
   };
+}
+
+interface StudentOption {
+  id: string;
+  firstName: string;
+  lastName: string;
 }
 
 interface OverdueParent {
@@ -45,14 +54,36 @@ const tabs = [
 export default function FirmaOdemeler() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [overdueParents, setOverdueParents] = useState<OverdueParent[]>([]);
-  const [filter, setFilter] = useState("SUBMITTED");
+  const [filter, setFilter] = useState("APPROVED");
 
   // Reddet modal
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejecting, setRejecting] = useState(false);
 
+  // Yeni ödeme ekle modal
+  const [addOpen, setAddOpen] = useState(false);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [studentOptions, setStudentOptions] = useState<StudentOption[]>([]);
+  const [addForm, setAddForm] = useState({
+    studentId: "",
+    amount: "",
+    paidDate: new Date().toISOString().slice(0, 10),
+    method: "BANK_TRANSFER",
+  });
+  const [adding, setAdding] = useState(false);
+
   useEffect(() => { loadPayments(); }, [filter]);
+
+  useEffect(() => {
+    if (!addOpen) return;
+    const t = setTimeout(() => {
+      apiFetch<StudentOption[]>(`/api/firma/ogrenciler?search=${encodeURIComponent(studentSearch)}`).then(({ data }) => {
+        if (data) setStudentOptions(data);
+      });
+    }, 250);
+    return () => clearTimeout(t);
+  }, [addOpen, studentSearch]);
 
   useEffect(() => {
     if (filter === "OVERDUE") {
@@ -89,9 +120,32 @@ export default function FirmaOdemeler() {
     loadPayments();
   }
 
+  async function handleAddPayment() {
+    if (!addForm.studentId) return toast.error("Öğrenci seçin.");
+    const parsed = parseFloat(addForm.amount.replace(",", "."));
+    if (!addForm.amount || isNaN(parsed) || parsed <= 0) return toast.error("Geçerli bir tutar girin.");
+    setAdding(true);
+    const { error } = await apiFetch("/api/firma/odeme", {
+      method: "POST",
+      body: JSON.stringify({ ...addForm, amount: parsed }),
+    });
+    setAdding(false);
+    if (error) return toast.error(error);
+    toast.success("Ödeme eklendi.");
+    setAddOpen(false);
+    setAddForm({ studentId: "", amount: "", paidDate: new Date().toISOString().slice(0, 10), method: "BANK_TRANSFER" });
+    setStudentSearch("");
+    loadPayments();
+  }
+
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-xl font-bold text-gray-900 mb-4">Ödemeler</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-xl font-bold text-gray-900">Ödemeler</h1>
+        <Button size="sm" onClick={() => setAddOpen(true)} className="bg-green-600 hover:bg-green-700">
+          <Plus className="w-4 h-4 mr-1" /> Yeni Ödeme Ekle
+        </Button>
+      </div>
 
       {/* Sekmeler */}
       <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
@@ -269,6 +323,87 @@ export default function FirmaOdemeler() {
                 disabled={rejecting}
               >
                 {rejecting ? "Reddediliyor..." : "Reddet"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Yeni ödeme ekle modal */}
+      {addOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-3">
+            <h2 className="text-lg font-bold text-gray-900">Yeni Ödeme Ekle</h2>
+
+            <div>
+              <Label>Öğrenci</Label>
+              <Input
+                placeholder="Öğrenci adıyla ara..."
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                className="mt-1"
+              />
+              {studentOptions.length > 0 && (
+                <Select value={addForm.studentId} onValueChange={(v) => setAddForm({ ...addForm, studentId: v ?? "" })}>
+                  <SelectTrigger className="mt-2">
+                    <SelectValue placeholder="Öğrenci seçin..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {studentOptions.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.firstName} {s.lastName}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+
+            <div>
+              <Label>Tutar (TL)</Label>
+              <Input
+                type="number" min="1" step="0.01" placeholder="Örn: 1500"
+                value={addForm.amount}
+                onChange={(e) => setAddForm({ ...addForm, amount: e.target.value })}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label>Ödeme Tarihi</Label>
+              <Input
+                type="date" value={addForm.paidDate}
+                onChange={(e) => setAddForm({ ...addForm, paidDate: e.target.value })}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label>Ödeme Şekli</Label>
+              <Select value={addForm.method} onValueChange={(v) => setAddForm({ ...addForm, method: v ?? "BANK_TRANSFER" })}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue>{addForm.method === "CASH" ? "Nakit" : "Havale/EFT"}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="BANK_TRANSFER">Havale/EFT</SelectItem>
+                  <SelectItem value="CASH">Nakit</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => { setAddOpen(false); setStudentSearch(""); }}
+                disabled={adding}
+              >
+                İptal
+              </Button>
+              <Button
+                className="flex-1 bg-green-600 hover:bg-green-700"
+                onClick={handleAddPayment}
+                disabled={adding}
+              >
+                {adding ? "Ekleniyor..." : "Ekle"}
               </Button>
             </div>
           </div>

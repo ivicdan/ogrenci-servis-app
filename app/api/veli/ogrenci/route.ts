@@ -31,6 +31,7 @@ export async function GET(req: NextRequest) {
               firmCode: true,
               name: true,
               iban: true,
+              ibanOwner: true,
               phone: true,
             },
           },
@@ -101,8 +102,8 @@ export async function PUT(req: NextRequest) {
         spousePhone,
         spouseProfession: u(spouseProfession),
         extraContacts: Array.isArray(extraContacts) ? extraContacts : undefined,
-        parentRelation: parentRelation || null,
-        spouseRelation: spouseRelation || null,
+        ...(parentRelation !== undefined ? { parentRelation: parentRelation || null } : {}),
+        ...(spouseRelation !== undefined ? { spouseRelation: spouseRelation || null } : {}),
       },
     }),
     prisma.student.update({

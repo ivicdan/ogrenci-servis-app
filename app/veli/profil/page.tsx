@@ -323,7 +323,9 @@ function VeliProfilInner() {
                 </Select>
               </div>
             </div>
-            <div><Label>Öğretmen Adı <span className="text-gray-400 text-xs">(Anaokulu için)</span></Label><Input value={f("studentTeacher")} onChange={(e) => s("studentTeacher", e.target.value)} className="mt-1" /></div>
+            {f("studentSchoolType") !== "ORTAOKUL" && f("studentSchoolType") !== "LİSE" && (
+              <div><Label>Öğretmen Adı <span className="text-gray-400 text-xs">(Anaokulu için)</span></Label><Input value={f("studentTeacher")} onChange={(e) => s("studentTeacher", e.target.value)} className="mt-1" /></div>
+            )}
             <div>
               <Label>Öğrenci Cep Telefonu <span className="text-gray-400 text-xs">(Varsa)</span></Label>
               <Input type="tel" placeholder="05xx..." value={f("studentPhone")} onChange={(e) => s("studentPhone", e.target.value.replace(/\D/g, ""))} className="mt-1" maxLength={11} />
@@ -455,7 +457,9 @@ function VeliProfilInner() {
         <Row label="Okul" value={f("studentSchool")} />
         <Row label="Sınıf" value={f("studentClass")} />
         <Row label="Öğrenim Saati" value={studyTimeLabel[f("studentStudyTime")]} />
-        <Row label="Öğretmen" value={f("studentTeacher")} />
+        {f("studentSchoolType") !== "ORTAOKUL" && f("studentSchoolType") !== "LİSE" && (
+          <Row label="Öğretmen" value={f("studentTeacher")} />
+        )}
         <Row label="Öğrenci Telefonu" value={f("studentPhone")} />
       </div>
 
