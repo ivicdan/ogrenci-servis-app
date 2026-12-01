@@ -14,16 +14,13 @@ function validatePhone(phone: string) {
   const digits = phone.replace(/[\s\-]/g, "");
   return /^\d{11}$/.test(digits) && digits[0] === "0";
 }
-function validateTcId(tc: string) {
-  return /^\d{11}$/.test(tc.replace(/\s/g, ""));
-}
 
 function VeliKayitForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fromApp = searchParams.get("from") === "app";
 
-  const [form, setForm] = useState({ firmCode: "", studentTcId: "", phone: "", password: "", passwordConfirm: "" });
+  const [form, setForm] = useState({ phone: "", password: "", passwordConfirm: "" });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [kvkkChecked, setKvkkChecked] = useState(false);
@@ -36,7 +33,6 @@ function VeliKayitForm() {
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
-    if (!validateTcId(form.studentTcId)) return toast.error("Öğrenci TC kimlik numarası 11 haneli olmalıdır.");
     if (!validatePhone(form.phone)) return toast.error("Telefon numarası 11 haneli ve 0 ile başlamalıdır.");
     if (form.password !== form.passwordConfirm) return toast.error("Şifreler eşleşmiyor.");
     if (!kvkkChecked) return toast.error("Devam etmek için KVKK metnini onaylamanız gerekmektedir.");
@@ -92,27 +88,9 @@ function VeliKayitForm() {
           <img src="/logo.svg" alt="ogrenciservisi.online" className="w-32 h-auto" />
         </div>
         <h1 className="text-xl font-bold text-center text-gray-900 mb-1">Veli Kaydı</h1>
-        <p className="text-center text-gray-500 text-sm mb-5">Firma Kodunuzu hazır bulundurun</p>
+        <p className="text-center text-gray-500 text-sm mb-5">Hesabınızı oluşturun, öğrencinizi daha sonra servis firmanızın kodu ile ekleyebilirsiniz</p>
 
         <form onSubmit={handleRegister} className="space-y-3">
-          <div>
-            <Label>Firma Kodu <span className="text-red-500">*</span></Label>
-            <Input
-              placeholder="Servis firmanızın kodu (zorunlu)"
-              value={form.firmCode}
-              onChange={(e) => setForm({ ...form, firmCode: e.target.value })}
-              required className="mt-1 font-mono"
-            />
-          </div>
-          <div>
-            <Label>Öğrenci TC Kimlik No <span className="text-red-500">*</span></Label>
-            <Input
-              placeholder="11 haneli TC kimlik numarası"
-              value={form.studentTcId}
-              onChange={(e) => setForm({ ...form, studentTcId: e.target.value.replace(/\D/g, "") })}
-              required className="mt-1" maxLength={11} inputMode="numeric" />
-            <p className="text-xs text-gray-400 mt-1">Tam olarak 11 rakam giriniz.</p>
-          </div>
           <div>
             <Label>Cep Telefonu <span className="text-red-500">*</span></Label>
             <Input type="tel" placeholder="Lütfen başında 0 olacak şekilde yazınız"
