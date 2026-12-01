@@ -15,9 +15,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { phone, password } = await req.json();
+    const { firstName, lastName, parentRelation, phone, password } = await req.json();
 
-    if (!phone || !password) {
+    if (!firstName || !lastName || !parentRelation || !phone || !password) {
       return NextResponse.json({ error: "Tüm alanlar zorunludur." }, { status: 400 });
     }
 
@@ -39,8 +39,9 @@ export async function POST(req: NextRequest) {
 
     const parent = await prisma.parent.create({
       data: {
-        firstName: "",
-        lastName: "",
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        parentRelation,
         phone: phoneDigits,
         password: hashed,
         address: "",

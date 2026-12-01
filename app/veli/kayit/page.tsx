@@ -20,7 +20,14 @@ function VeliKayitForm() {
   const searchParams = useSearchParams();
   const fromApp = searchParams.get("from") === "app";
 
-  const [form, setForm] = useState({ phone: "", password: "", passwordConfirm: "" });
+  const [form, setForm] = useState({
+    firstName: "",
+    lastName: "",
+    parentRelation: "",
+    phone: "",
+    password: "",
+    passwordConfirm: "",
+  });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [kvkkChecked, setKvkkChecked] = useState(false);
@@ -33,6 +40,8 @@ function VeliKayitForm() {
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.firstName.trim() || !form.lastName.trim()) return toast.error("Ad ve soyad zorunludur.");
+    if (!form.parentRelation) return toast.error("Lütfen Anne veya Baba seçin.");
     if (!validatePhone(form.phone)) return toast.error("Telefon numarası 11 haneli ve 0 ile başlamalıdır.");
     if (form.password !== form.passwordConfirm) return toast.error("Şifreler eşleşmiyor.");
     if (!kvkkChecked) return toast.error("Devam etmek için KVKK metnini onaylamanız gerekmektedir.");
@@ -91,6 +100,37 @@ function VeliKayitForm() {
         <p className="text-center text-gray-500 text-sm mb-5">Hesabınızı oluşturun, öğrencinizi daha sonra servis firmanızın kodu ile ekleyebilirsiniz</p>
 
         <form onSubmit={handleRegister} className="space-y-3">
+          <div>
+            <Label>Bu kayıt kime ait? <span className="text-red-500">*</span></Label>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {(["Anne", "Baba"] as const).map((rel) => (
+                <button
+                  key={rel}
+                  type="button"
+                  onClick={() => setForm({ ...form, parentRelation: rel })}
+                  className={`py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+                    form.parentRelation === rel
+                      ? "border-purple-600 bg-purple-50 text-purple-700"
+                      : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  {rel}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Ad <span className="text-red-500">*</span></Label>
+              <Input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                required className="mt-1" />
+            </div>
+            <div>
+              <Label>Soyad <span className="text-red-500">*</span></Label>
+              <Input value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                required className="mt-1" />
+            </div>
+          </div>
           <div>
             <Label>Cep Telefonu <span className="text-red-500">*</span></Label>
             <Input type="tel" placeholder="Lütfen başında 0 olacak şekilde yazınız"
