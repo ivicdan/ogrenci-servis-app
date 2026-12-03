@@ -55,9 +55,9 @@ function FirmaGirisInner() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm p-6">
-        <div className="flex justify-center mb-6">
+        <Link href="/" className="flex justify-center mb-6">
           <img src="/logo.svg" alt="ogrenciservisi.online" className="w-32 h-auto" />
-        </div>
+        </Link>
         <h1 className="text-xl font-bold text-center text-gray-900 mb-1">Firma Girişi</h1>
         <p className="text-center text-gray-500 text-sm mb-6">Hesabınıza giriş yapın</p>
 

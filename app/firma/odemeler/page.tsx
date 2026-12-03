@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CreditCard, CheckCircle, XCircle, AlertTriangle, Plus } from "lucide-react";
+import { CreditCard, AlertTriangle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -45,10 +45,8 @@ const methodMap: Record<string, string> = {
 };
 
 const tabs = [
-  { key: "SUBMITTED", label: "Onay Bekliyor" },
   { key: "OVERDUE",   label: "Gecikmiş" },
   { key: "APPROVED",  label: "Onaylananlar" },
-  { key: "REJECTED",  label: "Reddedilenler" },
 ];
 
 export default function FirmaOdemeler() {
@@ -56,15 +54,11 @@ export default function FirmaOdemeler() {
   const [overdueParents, setOverdueParents] = useState<OverdueParent[]>([]);
   const [filter, setFilter] = useState("APPROVED");
 
-  // Reddet modal
-  const [rejectId, setRejectId] = useState<string | null>(null);
-  const [rejectReason, setRejectReason] = useState("");
-  const [rejecting, setRejecting] = useState(false);
-
   // Yeni ödeme ekle modal
   const [addOpen, setAddOpen] = useState(false);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentOptions, setStudentOptions] = useState<StudentOption[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [addForm, setAddForm] = useState({
     studentId: "",
     amount: "",
@@ -98,28 +92,6 @@ export default function FirmaOdemeler() {
     if (data) setPayments(data);
   }
 
-  async function handleApprove(id: string) {
-    const { error } = await apiFetch(`/api/firma/odeme/${id}/onayla`, { method: "PUT" });
-    if (error) return toast.error(error);
-    toast.success("Ödeme onaylandı!");
-    loadPayments();
-  }
-
-  async function handleReject() {
-    if (!rejectId) return;
-    setRejecting(true);
-    const { error } = await apiFetch(`/api/firma/odeme/${rejectId}/reddet`, {
-      method: "PUT",
-      body: JSON.stringify({ reason: rejectReason }),
-    });
-    setRejecting(false);
-    if (error) return toast.error(error);
-    toast.success("Ödeme reddedildi. Veli bilgilendirildi.");
-    setRejectId(null);
-    setRejectReason("");
-    loadPayments();
-  }
-
   async function handleAddPayment() {
     if (!addForm.studentId) return toast.error("Öğrenci seçin.");
     const parsed = parseFloat(addForm.amount.replace(",", "."));
@@ -135,6 +107,7 @@ export default function FirmaOdemeler() {
     setAddOpen(false);
     setAddForm({ studentId: "", amount: "", paidDate: new Date().toISOString().slice(0, 10), method: "BANK_TRANSFER" });
     setStudentSearch("");
+    setShowSuggestions(false);
     loadPayments();
   }
 
@@ -155,17 +128,12 @@ export default function FirmaOdemeler() {
             onClick={() => setFilter(t.key)}
             className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
               filter === t.key
-                ? t.key === "REJECTED"
-                  ? "bg-red-600 text-white"
-                  : "bg-blue-600 text-white"
+                ? "bg-blue-600 text-white"
                 : "bg-white text-gray-600 border border-gray-200"
             }`}
           >
             {t.key === "OVERDUE" && (
               <AlertTriangle className="w-3.5 h-3.5 inline mr-1 text-red-400" />
-            )}
-            {t.key === "REJECTED" && (
-              <XCircle className="w-3.5 h-3.5 inline mr-1" />
             )}
             {t.label}
           </button>
@@ -185,11 +153,7 @@ export default function FirmaOdemeler() {
           <div
             key={p.id}
             className={`bg-white rounded-2xl p-4 shadow-sm border ${
-              p.status === "REJECTED"
-                ? "border-red-200 bg-red-50"
-                : filter === "OVERDUE"
-                ? "border-red-100"
-                : "border-gray-100"
+              filter === "OVERDUE" ? "border-red-100" : "border-gray-100"
             }`}
           >
             <div className="flex items-start justify-between mb-2">
@@ -229,25 +193,6 @@ export default function FirmaOdemeler() {
                 )}
               </div>
 
-              {p.status === "SUBMITTED" && (
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setRejectId(p.id); setRejectReason(""); }}
-                    className="text-red-600 border-red-200 hover:bg-red-50"
-                  >
-                    <XCircle className="w-3.5 h-3.5 mr-1" /> Reddet
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => handleApprove(p.id)}
-                    className="bg-green-600 hover:bg-green-700"
-                  >
-                    <CheckCircle className="w-3.5 h-3.5 mr-1" /> Onayla
-                  </Button>
-                </div>
-              )}
             </div>
           </div>
         ))}
@@ -288,72 +233,45 @@ export default function FirmaOdemeler() {
         )}
       </div>
 
-      {/* Reddet modal */}
-      {rejectId && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
-            <h2 className="text-lg font-bold text-gray-900 mb-1">Ödemeyi Reddet</h2>
-            <p className="text-sm text-gray-500 mb-4">
-              Bu ödeme reddedilecek ve veli bilgilendirilecek.
-            </p>
-
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Red nedeni <span className="text-gray-400">(isteğe bağlı)</span>
-            </label>
-            <textarea
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-red-300"
-              rows={3}
-              placeholder="Örn: Yanlış hesap, eksik tutar..."
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-            />
-
-            <div className="flex gap-2 mt-4">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setRejectId(null)}
-                disabled={rejecting}
-              >
-                İptal
-              </Button>
-              <Button
-                className="flex-1 bg-red-600 hover:bg-red-700"
-                onClick={handleReject}
-                disabled={rejecting}
-              >
-                {rejecting ? "Reddediliyor..." : "Reddet"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Yeni ödeme ekle modal */}
       {addOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-3">
             <h2 className="text-lg font-bold text-gray-900">Yeni Ödeme Ekle</h2>
 
-            <div>
+            <div className="relative">
               <Label>Öğrenci</Label>
               <Input
                 placeholder="Öğrenci adıyla ara..."
                 value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
+                onChange={(e) => {
+                  setStudentSearch(e.target.value);
+                  setAddForm({ ...addForm, studentId: "" });
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                autoComplete="off"
                 className="mt-1"
               />
-              {studentOptions.length > 0 && (
-                <Select value={addForm.studentId} onValueChange={(v) => setAddForm({ ...addForm, studentId: v ?? "" })}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue placeholder="Öğrenci seçin..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {studentOptions.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>{s.firstName} {s.lastName}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {showSuggestions && !addForm.studentId && studentOptions.length > 0 && (
+                <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-lg">
+                  {studentOptions.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setAddForm({ ...addForm, studentId: s.id });
+                        setStudentSearch(`${s.firstName} ${s.lastName}`);
+                        setShowSuggestions(false);
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
+                    >
+                      {s.firstName} {s.lastName}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
 
@@ -422,12 +340,9 @@ function StatusBadge({ status, filter }: { status: string; filter: string }) {
     );
   }
   const map: Record<string, { label: string; className: string }> = {
-    APPROVED: { label: "Onaylandı",    className: "bg-green-100 text-green-700" },
-    SUBMITTED:{ label: "Onay Bekliyor",className: "bg-blue-100 text-blue-700" },
-    REJECTED: { label: "Reddedildi",   className: "bg-red-100 text-red-700" },
-    PENDING:  { label: "Bekliyor",     className: "bg-yellow-100 text-yellow-700" },
+    APPROVED: { label: "Onaylandı", className: "bg-green-100 text-green-700" },
   };
-  const s = map[status] ?? map.PENDING;
+  const s = map[status] ?? { label: status, className: "bg-gray-100 text-gray-700" };
   return (
     <span className={`text-xs font-semibold px-2 py-1 rounded-lg ${s.className}`}>
       {s.label}
