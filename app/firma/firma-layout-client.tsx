@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { LayoutDashboard, Users, GraduationCap, MessageSquare, Settings, LogOut, Bus, Bell, CreditCard, Clock, BookOpen, Car } from "lucide-react";
-import { getUserType, clearToken, apiFetch } from "@/lib/api-client";
+import { getToken, clearToken, apiFetch } from "@/lib/api-client";
 import { playNotificationSound, soundTypeFromTitle, requestNotificationPermission, showPushNotification } from "@/lib/notification-sound";
 import { subscribeToPush } from "@/app/pwa-register";
 
@@ -31,12 +31,11 @@ export default function FirmaLayoutClient({ children }: { children: React.ReactN
 
   useEffect(() => {
     if (!isPublic) {
-      const type = getUserType();
-      if (type !== "FIRM") {
+      if (!getToken("FIRM")) {
         router.replace("/firma/giris");
       } else {
         requestNotificationPermission();
-        subscribeToPush();
+        subscribeToPush("FIRM");
       }
     }
   }, [isPublic, router]);
@@ -76,7 +75,7 @@ export default function FirmaLayoutClient({ children }: { children: React.ReactN
     const checkSession = () => {
       apiFetch<{ valid: boolean }>("/api/firma/session-check").then(({ data }) => {
         if (data?.valid === false) {
-          clearToken();
+          clearToken("FIRM");
           router.push("/firma/giris?reason=session");
         }
       });
@@ -88,7 +87,7 @@ export default function FirmaLayoutClient({ children }: { children: React.ReactN
   if (isPublic) return <>{children}</>;
 
   function handleLogout() {
-    clearToken();
+    clearToken("FIRM");
     router.push("/firma/giris");
   }
 

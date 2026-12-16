@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { apiFetch, setToken, setUserType, getToken, getUserType } from "@/lib/api-client";
+import { apiFetch, setToken, getToken } from "@/lib/api-client";
 
 const STORAGE_KEY = "veli_remember";
 
@@ -22,7 +22,7 @@ function VeliGirisInner() {
   const [forgotOpen, setForgotOpen] = useState(false);
 
   useEffect(() => {
-    if (!searchParams.get("reason") && getToken() && getUserType() === "PARENT") {
+    if (!searchParams.get("reason") && getToken("PARENT")) {
       router.replace("/veli/dashboard");
       return;
     }
@@ -44,8 +44,7 @@ function VeliGirisInner() {
     if (error) return toast.error(error);
     if (data?.token) {
       remember ? localStorage.setItem(STORAGE_KEY, JSON.stringify(form)) : localStorage.removeItem(STORAGE_KEY);
-      setToken(data.token);
-      setUserType("PARENT");
+      setToken("PARENT", data.token);
       // İlk öğrencinin ID'sini aktif öğrenci olarak kaydet
       const firstStudentId = data.parent?.students?.[0]?.id;
       if (firstStudentId) localStorage.setItem("veli_student_id", firstStudentId);

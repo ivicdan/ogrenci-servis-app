@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { LayoutDashboard, Bus, Bell, LogOut, GraduationCap, MessageSquare, Settings } from "lucide-react";
-import { getUserType, clearToken, apiFetch } from "@/lib/api-client";
+import { getToken, clearToken, apiFetch } from "@/lib/api-client";
 import { playNotificationSound, soundTypeFromTitle, requestNotificationPermission, showPushNotification } from "@/lib/notification-sound";
 import { subscribeToPush } from "@/app/pwa-register";
 
@@ -28,11 +28,11 @@ export default function SoforLayoutClient({ children }: { children: React.ReactN
   const prevUnreadMsg = useRef(-1);
 
   useEffect(() => {
-    if (!isPublic && getUserType() !== "DRIVER") {
+    if (!isPublic && !getToken("DRIVER")) {
       router.replace("/sofor/giris");
     } else if (!isPublic) {
       requestNotificationPermission();
-      subscribeToPush();
+      subscribeToPush("DRIVER");
     }
   }, [isPublic, router]);
 
@@ -121,7 +121,7 @@ export default function SoforLayoutClient({ children }: { children: React.ReactN
     if (isPublic) return;
     const checkSession = () => {
       apiFetch<{ valid: boolean }>("/api/sofor/session-check").then(({ data }) => {
-        if (data?.valid === false) { clearToken(); router.push("/sofor/giris?reason=session"); }
+        if (data?.valid === false) { clearToken("DRIVER"); router.push("/sofor/giris?reason=session"); }
       });
     };
     const interval = setInterval(checkSession, 30000);
@@ -171,7 +171,7 @@ export default function SoforLayoutClient({ children }: { children: React.ReactN
         <div className="p-3 border-t border-gray-100">
           <button
             type="button"
-            onClick={() => { clearToken(); router.push("/sofor/giris"); }}
+            onClick={() => { clearToken("DRIVER"); router.push("/sofor/giris"); }}
             className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
           >
             <LogOut className="w-4 h-4" /> Çıkış Yap
@@ -185,7 +185,7 @@ export default function SoforLayoutClient({ children }: { children: React.ReactN
             <img src="/icons/icon-sofor.svg" alt="Logo" className="w-7 h-7 rounded-full" />
             <span className="font-bold text-gray-900 text-sm">Şoför Paneli</span>
           </div>
-          <button type="button" onClick={() => { clearToken(); router.push("/sofor/giris"); }} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-600 transition-colors">
+          <button type="button" onClick={() => { clearToken("DRIVER"); router.push("/sofor/giris"); }} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-600 transition-colors">
             <LogOut className="w-4 h-4" />
             <span>Çıkış</span>
           </button>

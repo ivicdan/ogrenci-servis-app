@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { getToken } from "@/lib/api-client";
+import { getToken, Role } from "@/lib/api-client";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -9,9 +9,9 @@ function urlBase64ToUint8Array(base64String: string) {
   return new Uint8Array([...rawData].map((c) => c.charCodeAt(0)));
 }
 
-export async function subscribeToPush() {
+export async function subscribeToPush(role: Role) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
-  const token = getToken();
+  const token = getToken(role);
   if (!token) return;
 
   try {
@@ -39,9 +39,8 @@ export async function subscribeToPush() {
 export default function PWARegister() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").then(() => {
-        subscribeToPush();
-      }).catch(() => {});
+      // Push aboneliği her panelin kendi layout'u tarafından kendi rolüyle yapılır
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   }, []);
   return null;

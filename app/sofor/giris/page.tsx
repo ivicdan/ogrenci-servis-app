@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { apiFetch, setToken, setUserType, getToken, getUserType } from "@/lib/api-client";
+import { apiFetch, setToken, getToken } from "@/lib/api-client";
 
 const STORAGE_KEY = "sofor_remember";
 
@@ -22,7 +22,7 @@ function SoforGirisInner() {
   const [forgotOpen, setForgotOpen] = useState(false);
 
   useEffect(() => {
-    if (!searchParams.get("reason") && getToken() && getUserType() === "DRIVER") {
+    if (!searchParams.get("reason") && getToken("DRIVER")) {
       router.replace("/sofor/dashboard");
       return;
     }
@@ -44,8 +44,7 @@ function SoforGirisInner() {
     if (error) return toast.error(error);
     if (data?.token) {
       remember ? localStorage.setItem(STORAGE_KEY, JSON.stringify(form)) : localStorage.removeItem(STORAGE_KEY);
-      setToken(data.token);
-      setUserType("DRIVER");
+      setToken("DRIVER", data.token);
       router.push("/sofor/dashboard");
     }
   }

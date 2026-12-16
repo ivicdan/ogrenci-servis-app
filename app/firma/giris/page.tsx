@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { apiFetch, setToken, setUserType, getToken, getUserType } from "@/lib/api-client";
+import { apiFetch, setToken, getToken } from "@/lib/api-client";
 
 const STORAGE_KEY = "firma_remember";
 
@@ -22,7 +22,7 @@ function FirmaGirisInner() {
   const [forgotOpen, setForgotOpen] = useState(false);
 
   useEffect(() => {
-    if (!searchParams.get("reason") && getToken() && getUserType() === "FIRM") {
+    if (!searchParams.get("reason") && getToken("FIRM")) {
       router.replace("/firma/dashboard");
       return;
     }
@@ -46,8 +46,7 @@ function FirmaGirisInner() {
     if (error) return toast.error(error);
     if (data?.token) {
       remember ? localStorage.setItem(STORAGE_KEY, JSON.stringify(form)) : localStorage.removeItem(STORAGE_KEY);
-      setToken(data.token);
-      setUserType("FIRM");
+      setToken("FIRM", data.token);
       router.push("/firma/dashboard");
     }
   }

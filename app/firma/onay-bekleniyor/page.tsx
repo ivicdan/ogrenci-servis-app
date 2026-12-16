@@ -8,7 +8,7 @@ export default function OnayBekleniyor() {
   const router = useRouter();
 
   function handleLogout() {
-    clearToken();
+    clearToken("FIRM");
     router.push("/firma/giris");
   }
 

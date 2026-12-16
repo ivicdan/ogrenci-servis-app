@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { apiFetch, setToken, setUserType } from "@/lib/api-client";
+import { apiFetch, setToken } from "@/lib/api-client";
 import { KvkkDialog } from "@/components/kvkk-dialog";
 
 function validatePhone(phone: string) {
@@ -52,8 +52,7 @@ export default function FirmaKayit() {
     setLoading(false);
     if (error) return toast.error(error);
     if (data?.token) {
-      setToken(data.token);
-      setUserType("FIRM");
+      setToken("FIRM", data.token);
       router.push("/firma/dashboard");
     }
   }

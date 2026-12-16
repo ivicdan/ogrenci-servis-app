@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { LayoutDashboard, User, CreditCard, Bell, LogOut, AlertTriangle, MessageSquare, ChevronDown } from "lucide-react";
-import { getUserType, clearToken, apiFetch } from "@/lib/api-client";
+import { getToken, clearToken, apiFetch } from "@/lib/api-client";
 import { setActiveStudentId } from "@/lib/active-student";
 import { playNotificationSound, soundTypeFromTitle, requestNotificationPermission, showPushNotification } from "@/lib/notification-sound";
 import { subscribeToPush } from "@/app/pwa-register";
@@ -37,11 +37,11 @@ export default function VeliLayoutClient({ children }: { children: React.ReactNo
   const [activeStudentId, setActiveLocal] = useState<string>("");
 
   useEffect(() => {
-    if (!isPublic && getUserType() !== "PARENT") {
+    if (!isPublic && !getToken("PARENT")) {
       router.replace("/veli/giris");
     } else if (!isPublic) {
       requestNotificationPermission();
-      subscribeToPush();
+      subscribeToPush("PARENT");
     }
   }, [isPublic, router]);
 
@@ -184,7 +184,7 @@ export default function VeliLayoutClient({ children }: { children: React.ReactNo
     if (isPublic) return;
     const checkSession = () => {
       apiFetch<{ valid: boolean }>("/api/veli/session-check").then(({ data }) => {
-        if (data?.valid === false) { clearToken(); router.push("/veli/giris?reason=session"); }
+        if (data?.valid === false) { clearToken("PARENT"); router.push("/veli/giris?reason=session"); }
       });
     };
     const interval = setInterval(checkSession, 30000);
@@ -251,7 +251,7 @@ export default function VeliLayoutClient({ children }: { children: React.ReactNo
         <div className="p-3 border-t border-gray-100">
           <button
             type="button"
-            onClick={() => { clearToken(); router.push("/veli/giris"); }}
+            onClick={() => { clearToken("PARENT"); router.push("/veli/giris"); }}
             className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
           >
             <LogOut className="w-4 h-4" /> Çıkış Yap
@@ -283,7 +283,7 @@ export default function VeliLayoutClient({ children }: { children: React.ReactNo
               <span className="font-bold text-gray-900 text-sm">Veli Paneli</span>
             )}
           </div>
-          <button type="button" onClick={() => { clearToken(); router.push("/veli/giris"); }} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-600 transition-colors flex-shrink-0">
+          <button type="button" onClick={() => { clearToken("PARENT"); router.push("/veli/giris"); }} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-600 transition-colors flex-shrink-0">
             <LogOut className="w-4 h-4" />
             <span>Çıkış</span>
           </button>
