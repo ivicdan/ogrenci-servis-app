@@ -119,7 +119,7 @@ export default function OgrenciDetay() {
   async function handleDelete() {
     const { error } = await apiFetch(`/api/firma/ogrenciler/${params.id}`, { method: "DELETE" });
     if (error) return toast.error(error);
-    toast.success("Öğrenci pasife alındı.");
+    toast.success("Öğrenci kalıcı olarak silindi.");
     router.push("/firma/ogrenciler");
   }
 
@@ -260,7 +260,7 @@ export default function OgrenciDetay() {
         <DialogContent className="max-w-sm mx-auto">
           <DialogHeader><DialogTitle>Öğrenciyi Sil</DialogTitle></DialogHeader>
           <p className="text-sm text-gray-600">
-            <strong>{student.firstName} {student.lastName}</strong> adlı öğrenci pasife alınacak ve velisi sisteme giriş yapamayacak. Emin misiniz?
+            <strong>{student.firstName} {student.lastName}</strong> adlı öğrenci ve tüm devamsızlık/ödeme kayıtları kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misiniz?
           </p>
           <div className="flex gap-2 mt-2">
             <Button variant="outline" className="flex-1" onClick={() => setDeleteConfirm(false)}>İptal</Button>

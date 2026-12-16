@@ -107,10 +107,12 @@ export async function DELETE(
   const student = await prisma.student.findFirst({ where: { id, firmId: user.id } });
   if (!student) return NextResponse.json({ error: "Öğrenci bulunamadı." }, { status: 404 });
 
-  await prisma.student.update({
-    where: { id },
-    data: { status: "INACTIVE" },
-  });
+  await prisma.$transaction([
+    prisma.attendance.deleteMany({ where: { studentId: id } }),
+    prisma.absenceReport.deleteMany({ where: { studentId: id } }),
+    prisma.payment.deleteMany({ where: { studentId: id } }),
+    prisma.student.delete({ where: { id } }),
+  ]);
 
-  return NextResponse.json({ message: "Öğrenci pasife alındı." });
+  return NextResponse.json({ message: "Öğrenci kalıcı olarak silindi." });
 }
