@@ -6,9 +6,28 @@ import PWARegister from "./pwa-register";
 
 const geist = Geist({ subsets: ["latin"] });
 
+const siteUrl = "https://ogrenciservisi.online";
+const title = "Online Öğrenci Servisi | Servis Takip ve Yönetim Sistemi";
+const description =
+  "Okul servis firmaları, şoförler ve veliler için gerçek zamanlı servis takibi, anlık bildirimler ve ödeme yönetimi sunan online öğrenci servis takip sistemi.";
+
 export const metadata: Metadata = {
-  title: "Öğrenci Servis Uygulaması",
-  description: "Güvenli ve modern öğrenci servis yönetim sistemi",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: "%s | Online Öğrenci Servisi",
+  },
+  description,
+  keywords: [
+    "öğrenci servisi",
+    "okul servisi takip",
+    "servis takip uygulaması",
+    "okul servisi programı",
+    "veli bildirim uygulaması",
+    "servis firması yazılımı",
+    "şoför takip uygulaması",
+    "okul servisi yönetim sistemi",
+  ],
   applicationName: "Öğrenci Servis",
   appleWebApp: {
     capable: true,
@@ -17,6 +36,26 @@ export const metadata: Metadata = {
   },
   formatDetection: {
     telephone: false,
+  },
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: siteUrl,
+    siteName: "Online Öğrenci Servisi",
+    title,
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
   },
 };
 

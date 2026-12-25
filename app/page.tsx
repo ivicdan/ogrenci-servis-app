@@ -1,9 +1,30 @@
 import Link from "next/link";
-import { Bus, Building2, User, Shield, Bell, MapPin, Smartphone, ChevronRight, CheckCircle, MessageCircle, Mail, Phone } from "lucide-react";
+import { Bus, Building2, User, Shield, Bell, MapPin, Smartphone, ChevronRight, CheckCircle, MessageCircle, Mail, Phone, Download, Apple } from "lucide-react";
+import { STORE_LINKS } from "@/lib/store-links";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Online Öğrenci Servisi",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "iOS, Android, Web",
+  description:
+    "Okul servis firmaları, şoförler ve veliler için gerçek zamanlı servis takibi, anlık bildirimler ve ödeme yönetimi sunan online öğrenci servis takip sistemi.",
+  url: "https://ogrenciservisi.online",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "TRY",
+  },
+};
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Header */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -30,7 +51,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 mb-6">
             <CheckCircle className="w-4 h-4 text-green-300" />
-            <span className="text-sm font-medium">iOS · Android · HarmonyOS uyumlu</span>
+            <span className="text-sm font-medium">iOS · Android uyumlu</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">
             Öğrenci Servisini<br />
@@ -165,6 +186,53 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Mobil Uygulama */}
+      <section className="py-14 px-4">
+        <div className="max-w-3xl mx-auto text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">Mobil Uygulamayı İndirin</h2>
+          <p className="text-gray-500 text-sm mb-8">
+            Veli paneli artık uygulama mağazalarında. İndirin, giriş yapın, servisinizi takip edin.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a
+              href={STORE_LINKS.android}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 bg-gray-900 hover:bg-gray-800 text-white rounded-2xl px-6 py-3.5 transition-colors shadow-sm"
+            >
+              <Download className="w-6 h-6" />
+              <div className="text-left">
+                <p className="text-[11px] text-gray-300 leading-none">İNDİR</p>
+                <p className="text-sm font-bold leading-tight">Google Play</p>
+              </div>
+            </a>
+
+            {STORE_LINKS.ios ? (
+              <a
+                href={STORE_LINKS.ios}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 bg-gray-900 hover:bg-gray-800 text-white rounded-2xl px-6 py-3.5 transition-colors shadow-sm"
+              >
+                <Apple className="w-6 h-6" />
+                <div className="text-left">
+                  <p className="text-[11px] text-gray-300 leading-none">İNDİR</p>
+                  <p className="text-sm font-bold leading-tight">App Store</p>
+                </div>
+              </a>
+            ) : (
+              <div className="flex items-center gap-3 bg-gray-100 text-gray-400 rounded-2xl px-6 py-3.5 cursor-not-allowed select-none">
+                <Apple className="w-6 h-6" />
+                <div className="text-left">
+                  <p className="text-[11px] leading-none">ÇOK YAKINDA</p>
+                  <p className="text-sm font-bold leading-tight">App Store</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Telefona Ekle */}
       <section className="py-14 px-4 bg-gray-50">
         <div className="max-w-3xl mx-auto">
@@ -175,10 +243,9 @@ export default function Home() {
             <h2 className="text-xl font-bold text-gray-900">Uygulamayı Telefona Ekle</h2>
           </div>
           <p className="text-sm text-gray-500 mb-6">
-            Uygulama mağazasına gerek yok. Tarayıcınızdan direkt ana ekrana ekleyin.
-            iOS, Android ve HarmonyOS&apos;ta çalışır.
+            Uygulama mağazasını tercih etmiyorsanız tarayıcınızdan direkt ana ekrana da ekleyebilirsiniz.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center gap-2 mb-3">
@@ -203,19 +270,6 @@ export default function Home() {
                 <li>Sağ üstteki <strong>3 nokta</strong> menüsüne basın</li>
                 <li><strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin</li>
                 <li><strong>Ekle</strong> butonuna basın</li>
-              </ol>
-            </div>
-
-            <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="bg-red-600 text-white rounded-lg px-2 py-0.5 text-xs font-bold">Huawei</div>
-                <span className="text-sm font-semibold text-gray-700">HarmonyOS</span>
-              </div>
-              <ol className="text-xs text-gray-500 space-y-1.5 list-decimal list-inside">
-                <li>Kendi panelinizin linkini tarayıcıda açın</li>
-                <li>Sağ üstteki <strong>menüye</strong> basın</li>
-                <li><strong>"Kısayol Ekle"</strong> veya <strong>"Ana Ekrana Ekle"</strong> seçin</li>
-                <li><strong>Tamam</strong> butonuna basın</li>
               </ol>
             </div>
           </div>
