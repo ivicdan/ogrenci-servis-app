@@ -203,10 +203,10 @@ export default function VeliLayoutClient({ children }: { children: React.ReactNo
     <div className="flex min-h-screen">
       <aside className="hidden md:flex flex-col w-56 bg-white border-r border-gray-100 shadow-sm">
         <div className="p-4 border-b border-gray-100">
-          <div className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <img src="/icons/icon-veli.svg" alt="Logo" className="w-9 h-9 rounded-full" />
             <span className="font-bold text-gray-900 text-sm leading-tight">Veli<br/>Paneli</span>
-          </div>
+          </Link>
           {students.length > 1 && (
             <div className="mt-3 relative">
               <select
@@ -262,7 +262,9 @@ export default function VeliLayoutClient({ children }: { children: React.ReactNo
       <div className="flex-1 flex flex-col">
         <header className="md:hidden sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <img src="/icons/icon-veli.svg" alt="Logo" className="w-7 h-7 rounded-full flex-shrink-0" />
+            <Link href="/" className="flex-shrink-0">
+              <img src="/icons/icon-veli.svg" alt="Logo" className="w-7 h-7 rounded-full" />
+            </Link>
             {students.length > 1 ? (
               <div className="relative min-w-0">
                 <select

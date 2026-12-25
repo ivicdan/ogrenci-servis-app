@@ -99,10 +99,10 @@ export default function FirmaLayoutClient({ children }: { children: React.ReactN
     <div className="flex min-h-screen">
       <aside className="hidden md:flex flex-col w-56 bg-white border-r border-gray-100 shadow-sm">
         <div className="p-4 border-b border-gray-100">
-          <div className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <img src="/icons/icon-firma.svg" alt="Logo" className="w-9 h-9 rounded-full" />
             <span className="font-bold text-gray-900 text-sm leading-tight">Servis<br/>Yönetim</span>
-          </div>
+          </Link>
         </div>
         <nav className="flex-1 p-3 space-y-1">
           {navItems.map((item) => {
@@ -142,10 +142,10 @@ export default function FirmaLayoutClient({ children }: { children: React.ReactN
 
       <div className="flex-1 flex flex-col">
         <header className="md:hidden sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <img src="/icons/icon-firma.svg" alt="Logo" className="w-7 h-7 rounded-full" />
             <span className="font-bold text-gray-900 text-sm">Servis Yönetim</span>
-          </div>
+          </Link>
           <button type="button" onClick={handleLogout} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-600 transition-colors">
             <LogOut className="w-4 h-4" />
             <span>Çıkış</span>

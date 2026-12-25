@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+
 export const metadata = {
   title: "Hesap Silme — Online Öğrenci Servisi",
   description: "Online Öğrenci Servisi hesabınızı ve verilerinizi silme talebi nasıl yapılır.",
@@ -12,6 +15,11 @@ export default function HesapSil() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-2xl mx-auto">
+        <Link href="/" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mb-4">
+          <ChevronLeft className="w-4 h-4" /> Ana Sayfa
+        </Link>
+      </div>
       <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm p-6 sm:p-8 text-sm text-gray-700 space-y-6 leading-relaxed">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Hesap ve Veri Silme Talebi</h1>
